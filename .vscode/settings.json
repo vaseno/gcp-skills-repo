@@ -1,0 +1,40 @@
+{
+  // Copilot agent mode — reads copilot-instructions.md automatically from .github/
+  // These settings add per-language scoping on top of the root instructions file.
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "github.copilot.chat.codeGeneration.instructions": [
+    {
+      // Terraform-specific rules injected for any .tf file
+      "file": ".github/skills/naming/terraform.md",
+      "pattern": "**/*.tf"
+    },
+    {
+      // Python-specific rules injected for any .py file
+      "file": ".github/skills/style/python.md",
+      "pattern": "**/*.py"
+    },
+    {
+      // Python naming rules also scoped to .py files
+      "file": ".github/skills/naming/python.md",
+      "pattern": "**/*.py"
+    }
+  ],
+
+  // Formatter enforcement — requires Black and Terraform extensions installed
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform"
+  },
+
+  // Recommended extensions — VS Code will prompt to install these
+  "recommendations": [
+    "GitHub.copilot",
+    "GitHub.copilot-chat",
+    "hashicorp.terraform",
+    "ms-python.python",
+    "ms-python.black-formatter"
+  ]
+}

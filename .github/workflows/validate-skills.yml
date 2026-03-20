@@ -1,0 +1,68 @@
+name: Validate skills library
+
+on:
+  pull_request:
+    paths:
+      - '.github/skills/**'
+      - '.github/copilot-instructions.md'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check all skill files are registered in copilot-instructions.md
+        run: |
+          echo "Checking skill files are referenced in copilot-instructions.md..."
+          MISSING=0
+          for f in .github/skills/**/*.md; do
+            skill=$(basename "$f")
+            dir=$(basename "$(dirname "$f")")
+            if ! grep -q "$dir/$skill" .github/copilot-instructions.md; then
+              echo "WARNING: $f is not referenced in copilot-instructions.md"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+          if [ $MISSING -gt 0 ]; then
+            echo ""
+            echo "$MISSING skill file(s) are not referenced. Add them to copilot-instructions.md."
+            exit 1
+          fi
+          echo "All skill files referenced. OK."
+
+      - name: Check every skill file has required frontmatter
+        run: |
+          echo "Checking skill file frontmatter..."
+          MISSING=0
+          for f in .github/skills/**/*.md; do
+            if ! grep -q "Category:" "$f"; then
+              echo "MISSING Category in: $f"
+              MISSING=$((MISSING + 1))
+            fi
+            if ! grep -q "Severity:" "$f"; then
+              echo "MISSING Severity in: $f"
+              MISSING=$((MISSING + 1))
+            fi
+            if ! grep -q "Owner:" "$f"; then
+              echo "MISSING Owner in: $f"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+          if [ $MISSING -gt 0 ]; then
+            echo "$MISSING missing frontmatter field(s). Add Category, Severity, and Owner to each skill file."
+            exit 1
+          fi
+          echo "All frontmatter present. OK."
+
+      - name: Lint copilot-instructions.md is not empty
+        run: |
+          LINES=$(wc -l < .github/copilot-instructions.md)
+          if [ "$LINES" -lt 10 ]; then
+            echo "copilot-instructions.md looks too short ($LINES lines). Check it wasn't accidentally wiped."
+            exit 1
+          fi
+          echo "copilot-instructions.md has $LINES lines. OK."
+
+      - name: Summary
+        run: echo "Skills library validation passed."
